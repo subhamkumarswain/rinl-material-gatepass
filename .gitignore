@@ -1,0 +1,4 @@
+node_modules/
+gatepass.db
+.env
+.DS_Store

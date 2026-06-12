@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gateway - Material Gate Pass Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-b from-[#112233] to-[#1e3a5f] min-h-screen flex flex-col justify-center items-center font-sans antialiased p-4">
+
+    <div class="text-center mb-6 space-y-2">
+        <div class="inline-block bg-white p-2 rounded-xl shadow-md mb-2">
+            <img src="11.jpg" alt="RINL Vizag Steel Logo" class="h-20 w-auto mx-auto object-contain">
+        </div>
+        <h1 class="text-white text-2xl font-black tracking-widest mt-1">RINL</h1>
+        <p class="text-gray-300 text-xs font-semibold tracking-wider uppercase">Rashtriya Ispat Nigam Limited</p>
+        <h2 class="text-orange-400 font-bold text-base mt-2 tracking-wide">Material Gate Pass Management System</h2>
+        <p class="text-slate-400 text-[11px] font-mono">Vizag Steel Plant — Central Stores Division</p>
+    </div>
+
+    <div class="w-full max-w-md bg-white rounded-xl shadow-2xl overflow-hidden border border-slate-200">
+        <div class="flex border-b bg-slate-100">
+            <button id="tabLogin" onclick="switchFormMode('LOGIN')" class="w-1/2 py-3 text-sm font-bold text-blue-600 bg-white border-b-2 border-blue-600 outline-none">
+                🔑 Sign In
+            </button>
+            <button id="tabRegister" onclick="switchFormMode('REGISTER')" class="w-1/2 py-3 text-sm font-bold text-slate-500 hover:text-slate-800 outline-none">
+                📝 Register User
+            </button>
+        </div>
+        
+        <div class="p-6 space-y-4">
+            <div id="statusMsg" class="hidden text-xs text-center font-semibold p-2.5 rounded border"></div>
+            
+            <form id="authForm" class="space-y-4">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 tracking-wider mb-1">Employee ID / Code</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 text-xs">👤</span>
+                        <input type="text" id="employeeId" required placeholder="E.g., vsp-5420" class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:ring-2 focus:ring-blue-600 outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 tracking-wider mb-1">Account Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 text-xs">🔒</span>
+                        <input type="password" id="password" required placeholder="••••••••" class="w-full pl-9 pr-10 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:ring-2 focus:ring-blue-600 outline-none transition">
+                    </div>
+                </div>
+
+                <div id="roleSelectionWrapper" class="hidden animate-fadeIn">
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 tracking-wider mb-1">Assign Operational Clearance Role</label>
+                    <div class="relative">
+                        <select id="roleSelect" class="w-full p-2 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:ring-2 focus:ring-blue-600 outline-none appearance-none">
+                            <option value="Department User">Department User (Module 2 Dashboard)</option>
+                            <option value="Admin">System Admin (Module 3 Approval Desk)</option>
+                            <option value="Security Officer">Security Guard (Module 4 Gate Terminal)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-2.5 rounded-lg shadow transition flex items-center justify-center space-x-1">
+                    <span>Sign In Securely</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="border-t p-3 bg-slate-50 text-[10px] text-slate-400 flex justify-between">
+            <span>© 2026 RINL — Vizag Steel Plant</span>
+            <span>Secure Database Engine</span>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'LOGIN'; // State toggle track: 'LOGIN' or 'REGISTER'
+
+        function switchFormMode(targetMode) {
+            currentMode = targetMode;
+            const tabLogin = document.getElementById('tabLogin');
+            const tabRegister = document.getElementById('tabRegister');
+            const roleWrapper = document.getElementById('roleSelectionWrapper');
+            const submitBtn = document.getElementById('submitBtn');
+            const statusMsg = document.getElementById('statusMsg');
+            
+            statusMsg.classList.add('hidden');
+            document.getElementById('authForm').reset();
+
+            if (targetMode === 'LOGIN') {
+                tabLogin.className = "w-1/2 py-3 text-sm font-bold text-blue-600 bg-white border-b-2 border-blue-600 outline-none";
+                tabRegister.className = "w-1/2 py-3 text-sm font-bold text-slate-500 hover:text-slate-800 outline-none";
+                roleWrapper.classList.add('hidden');
+                submitBtn.innerText = "Sign In Securely";
+            } else {
+                tabRegister.className = "w-1/2 py-3 text-sm font-bold text-blue-600 bg-white border-b-2 border-blue-600 outline-none";
+                tabLogin.className = "w-1/2 py-3 text-sm font-bold text-slate-500 hover:text-slate-800 outline-none";
+                roleWrapper.classList.remove('hidden');
+                submitBtn.innerText = "Register New Account Profile";
+            }
+        }
+
+        document.getElementById('authForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const employeeId = document.getElementById('employeeId').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const role = document.getElementById('roleSelect').value;
+            const statusEl = document.getElementById('statusMsg');
+
+            statusEl.classList.add('hidden');
+
+            // Route dynamic branching based on active interface mode
+            const endpoint = currentMode === 'LOGIN' ? '/api/login' : '/api/register';
+            const bodyPayload = currentMode === 'LOGIN' ? { employeeId, password } : { employeeId, password, role };
+
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bodyPayload)
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    if (currentMode === 'LOGIN') {
+                        localStorage.setItem('gatepass_role', data.role);
+                        window.location.href = '/index.html';
+                    } else {
+                        statusEl.className = "text-xs text-center font-semibold bg-emerald-50 text-emerald-600 p-2.5 rounded border border-emerald-200";
+                        statusEl.innerText = "Registration complete! Switch to Sign In tab to access your account.";
+                        statusEl.classList.remove('hidden');
+                        document.getElementById('authForm').reset();
+                    }
+                } else {
+                    statusEl.className = "text-xs text-center font-semibold bg-rose-50 text-rose-600 p-2.5 rounded border border-rose-200";
+                    statusEl.innerText = data.message || 'Operation failed execution parameters.';
+                    statusEl.classList.remove('hidden');
+                }
+            } catch (err) {
+                console.error(err);
+                statusEl.className = "text-xs text-center font-semibold bg-rose-50 text-rose-600 p-2.5 rounded border border-rose-200";
+                statusEl.innerText = "Network transmission error.";
+                statusEl.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
